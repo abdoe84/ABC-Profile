@@ -18,752 +18,18 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 
-    <style>
-        :root {
-            --primary: #38bdf8;
-            --secondary: #0A3663;
-            --accent: #D4AF37;
-            --dark: #0f172a;
-            --dark-surface: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            overflow-x: hidden;
-            scroll-behavior: smooth;
-        }
-
-        h1,
-        h2,
-        h3,
-        h4 {
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 2rem;
-        }
-
-        section {
-            padding: 100px 0;
-            position: relative;
-        }
-
-        /* --- Animations --- */
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: var(--transition);
-        }
-
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* --- Header --- */
-        header {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            z-index: 1000;
-            background: transparent;
-            padding: 1.5rem 0;
-            transition: var(--transition);
-        }
-
-        header.scrolled {
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1rem 0;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-        }
-
-        nav {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-
-        .logo img {
-            height: 45px;
-            width: auto;
-            display: block;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        .nav-links a {
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text-main);
-            transition: var(--transition);
-            position: relative;
-        }
-
-        .nav-links a::after {
-            content: '';
-            position: absolute;
-            bottom: -5px;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--accent);
-            transition: var(--transition);
-        }
-
-        .nav-links a:hover::after {
-            width: 100%;
-        }
-
-        .nav-links a:hover {
-            color: var(--accent);
-        }
-
-        .contact-btn {
-            background: var(--accent);
-            color: var(--dark);
-            padding: 0.8rem 1.5rem;
-            border-radius: 4px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            transition: var(--transition);
-        }
-
-        .contact-btn:hover {
-            background: var(--primary);
-            transform: translateY(-2px);
-        }
-
-        /* --- Hero --- */
-        .hero {
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            background: linear-gradient(rgba(10, 54, 99, 0.7), rgba(15, 23, 42, 0.9)),
-                url('brain/65487b7e-5266-4369-ab6d-019971ca9a9f/hero_desalination_plant_1776232595229.png');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            text-align: left;
-        }
-
-        .hero-content {
-            max-width: 800px;
-        }
-
-        .hero h1 {
-            font-size: 4.5rem;
-            line-height: 1.1;
-            margin-bottom: 2rem;
-            background: linear-gradient(to right, #fff, var(--primary));
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero p {
-            font-size: 1.25rem;
-            color: var(--text-muted);
-            margin-bottom: 2.5rem;
-            max-width: 600px;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 1.5rem;
-        }
-
-        .primary-btn {
-            padding: 1.2rem 2.5rem;
-            background: var(--primary);
-            color: var(--dark);
-            font-weight: 700;
-            border-radius: 4px;
-            transition: var(--transition);
-        }
-
-        .secondary-btn {
-            padding: 1.2rem 2.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: #fff;
-            font-weight: 700;
-            border-radius: 4px;
-            transition: var(--transition);
-            backdrop-filter: blur(5px);
-        }
-
-        .primary-btn:hover {
-            background: var(--accent);
-            transform: scale(1.05);
-        }
-
-        .secondary-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent);
-        }
-
-        /* --- About --- */
-        .about-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .about-image {
-            position: relative;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-        }
-
-        .about-image img {
-            width: 100%;
-            display: block;
-            transition: transform 0.8s ease;
-        }
-
-        .about-image:hover img {
-            transform: scale(1.1);
-        }
-
-        .section-tag {
-            color: var(--accent);
-            font-weight: 700;
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-            display: block;
-        }
-
-        .section-title {
-            font-size: 2.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .about-text p {
-            margin-bottom: 1.5rem;
-            color: var(--text-muted);
-        }
-
-        /* --- Projects --- */
-        .projects {
-            background: var(--dark-surface);
-        }
-
-        .filter-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-bottom: 3rem;
-        }
-
-        .filter-btn {
-            background: transparent;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-muted);
-            padding: 0.8rem 1.5rem;
-            border-radius: 30px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: var(--transition);
-        }
-
-        .filter-btn.active,
-        .filter-btn:hover {
-            background: var(--primary);
-            color: var(--dark);
-            border-color: var(--primary);
-        }
-
-        .project-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 2rem;
-        }
-
-        .project-card {
-            background: var(--dark);
-            border-radius: 12px;
-            overflow: hidden;
-            position: relative;
-            transition: var(--transition);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .project-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
-            border-color: var(--accent);
-        }
-
-        .project-img {
-            height: 250px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .project-img img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: var(--transition);
-        }
-
-        .project-card:hover .project-img img {
-            transform: scale(1.1);
-        }
-
-        .project-badge {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: var(--accent);
-            color: var(--dark);
-            padding: 0.4rem 1rem;
-            font-size: 0.75rem;
-            font-weight: 700;
-            border-radius: 20px;
-        }
-
-        .project-info {
-            padding: 2rem;
-        }
-
-        .project-info h3 {
-            font-size: 1.3rem;
-            margin-bottom: 0.5rem;
-            color: white;
-        }
-
-        .project-location {
-            color: var(--accent);
-            font-size: 0.85rem;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .project-desc {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .project-list {
-            list-style: none;
-            margin-top: 1rem;
-        }
-
-        .project-list li {
-            padding: 0.65rem 0;
-            border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
-            font-size: 0.95rem;
-            color: var(--text-main);
-            display: flex;
-            align-items: flex-start;
-            gap: 0.5rem;
-        }
-
-        .timeline-board {
-            background: var(--dark);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 2rem;
-        }
-
-        .timeline-columns {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-            margin-top: 1.2rem;
-        }
-
-        .timeline-col h4 {
-            font-size: 1rem;
-            margin-bottom: 0.8rem;
-            color: var(--primary);
-        }
-
-        /* --- Projects Gallery --- */
-        .project-gallery {
-            background: var(--dark);
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 1rem;
-        }
-
-        .gallery-item {
-            position: relative;
-            overflow: hidden;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: var(--dark-surface);
-            cursor: pointer;
-        }
-
-        .gallery-item img {
-            width: 100%;
-            height: 240px;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.5s ease;
-        }
-
-        .gallery-item:hover img {
-            transform: scale(1.08);
-        }
-
-        .gallery-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0));
-            opacity: 0;
-            transition: var(--transition);
-            display: flex;
-            align-items: flex-end;
-            padding: 1rem;
-            color: #fff;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-
-        .gallery-item:hover .gallery-overlay {
-            opacity: 1;
-        }
-
-        .gallery-modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 23, 0.92);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-            padding: 2rem;
-        }
-
-        .gallery-modal.active {
-            display: flex;
-        }
-
-        .gallery-modal img {
-            max-width: min(1200px, 95vw);
-            max-height: 85vh;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-        }
-
-        .gallery-close {
-            position: absolute;
-            top: 20px;
-            right: 24px;
-            font-size: 2rem;
-            color: #fff;
-            cursor: pointer;
-            line-height: 1;
-        }
-
-        /* --- Capabilities --- */
-        .capability-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 2rem;
-        }
-
-        .cap-card {
-            padding: 3rem 2rem;
-            background: var(--dark-surface);
-            border-radius: 12px;
-            text-align: center;
-            transition: var(--transition);
-            border: 1px solid transparent;
-        }
-
-        .cap-card:hover {
-            background: rgba(10, 54, 99, 0.4);
-            border-color: var(--primary);
-            transform: scale(1.03);
-        }
-
-        .cap-icon {
-            font-size: 3rem;
-            color: var(--primary);
-            margin-bottom: 2rem;
-        }
-
-        .cap-card h3 {
-            margin-bottom: 1.5rem;
-        }
-
-        /* --- Stats --- */
-        .stats {
-            background: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)),
-                url('brain/65487b7e-5266-4369-ab6d-019971ca9a9f/industrial_construction_site_1776232822691.png');
-            background-size: cover;
-            background-position: center;
-            padding: 80px 0;
-            border-top: 1px solid var(--accent);
-            border-bottom: 1px solid var(--accent);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 2rem;
-            text-align: center;
-        }
-
-        .stat-item h2 {
-            font-size: 3.5rem;
-            color: var(--accent);
-            margin-bottom: 0.5rem;
-        }
-
-        .stat-item p {
-            color: var(--text-main);
-            font-weight: 600;
-            letter-spacing: 1px;
-        }
-
-        /* --- Map Section --- */
-        .map-section {
-            display: grid;
-            grid-template-columns: 1fr 1.5fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .map-placeholder {
-            background: var(--dark-surface);
-            height: 500px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        #interactiveMap {
-            width: 100%;
-            height: 100%;
-            border-radius: 12px;
-        }
-
-        .city-item {
-            cursor: pointer;
-            transition: var(--transition);
-            border-radius: 8px;
-            padding: 0.35rem 0.5rem;
-        }
-
-        .city-item:hover,
-        .city-item.active {
-            background: rgba(56, 189, 248, 0.12);
-            color: var(--primary);
-        }
-
-        .city-item.active i {
-            color: var(--accent);
-        }
-
-        .iso-cert-list {
-            list-style: none;
-            margin-top: 1rem;
-        }
-
-        .iso-cert-list li {
-            margin-bottom: 0.75rem;
-        }
-
-        .iso-cert-list a {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--text-main);
-            font-weight: 600;
-            transition: var(--transition);
-        }
-
-        .iso-cert-list a:hover {
-            color: var(--primary);
-        }
-
-        /* --- Safety --- */
-        .safety {
-            background: var(--dark-surface);
-        }
-
-        .safety-grid {
-            display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .check-list {
-            list-style: none;
-        }
-
-        .check-list li {
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            font-size: 1.1rem;
-        }
-
-        .check-list i {
-            color: var(--primary);
-            font-size: 1.4rem;
-        }
-
-        /* --- Contact --- */
-        .contact-grid {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .contact-info {
-            max-width: 600px;
-            width: 100%;
-        }
-
-        .contact-info h3 {
-            margin-bottom: 2rem;
-            font-size: 2rem;
-        }
-
-        .contact-item {
-            display: flex;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-            align-items: center;
-        }
-
-        .contact-icon {
-            width: 50px;
-            height: 50px;
-            background: rgba(56, 189, 248, 0.1);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--primary);
-            flex-shrink: 0;
-        }
-
-        footer {
-            padding: 60px 0 30px;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-            background: var(--dark);
-        }
-
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 1.3fr 1fr 1fr;
-            gap: 2rem;
-            align-items: start;
-            margin-bottom: 2rem;
-        }
-
-        .footer-title {
-            font-size: 1rem;
-            margin-bottom: 1rem;
-            color: var(--primary);
-        }
-
-        .footer-links {
-            list-style: none;
-        }
-
-        .footer-links li {
-            margin-bottom: 0.6rem;
-        }
-
-        .footer-links a {
-            color: var(--text-muted);
-            transition: var(--transition);
-            font-weight: 500;
-        }
-
-        .footer-links a:hover {
-            color: var(--accent);
-        }
-
-        .footer-note {
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 1rem;
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        /* --- Responsive --- */
-        @media (max-width: 992px) {
-
-            .about-grid,
-            .capability-grid,
-            .map-section,
-            .safety-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .hero h1 {
-                font-size: 3rem;
-            }
-
-            .timeline-columns {
-                grid-template-columns: 1fr;
-            }
-
-            .footer-grid {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-
-            .nav-links {
-                display: none;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css">
 </head>
 
-<body>
+<body style="overflow: hidden;"> <!-- Hide scroll during loading -->
+
+    <!-- Custom Premium Loader -->
+    <div id="loader">
+        <img src="ABC-logo-trans.png" alt="ABC Logo" class="loader-logo">
+        <div class="loader-bar">
+            <div class="loader-progress"></div>
+        </div>
+    </div>
 
     <header id="header">
         <div class="container nav">
@@ -808,8 +74,15 @@
                     high-quality engineering solutions in harsh coastal environments, specifically catering to
                     desalination and water purification mega-projects.</p>
                 <div class="btn-group" style="margin-top: 2rem;">
-                    <a href="docs/PROFILE%202026_compressed.pdf" class="primary-btn" style="padding: 1rem 2rem;"
-                        download>Download Profile</a>
+                    <a href="docs/PROFILE%202026_compressed.pdf" class="primary-btn" download>
+                        <i class="fas fa-file-pdf"></i> Download Profile
+                    </a>
+                    <a href="docs/manpower&equipment_list.pdf" class="secondary-btn" download>
+                        <i class="fas fa-list-check"></i> Equipment & Manpower List
+                    </a>
+                    <a href="docs/cvs_organization_chart.pdf" class="secondary-btn" download>
+                        <i class="fas fa-sitemap"></i> Manpower & Organization Chart
+                    </a>
                 </div>
             </div>
         </div>
@@ -822,27 +95,31 @@
                 <h2 class="section-title">Strategic Projects</h2>
             </div>
 
-            <div class="timeline-board reveal">
+            <div class="project-grid">
+
+            </div>
+            
+            <div class="timeline-board glass-card reveal" style="margin-top: 2rem;">
                 <h3 style="font-size: 1.35rem;">RO Plant Project Locations & Timeline</h3>
                 <div class="timeline-columns">
                     <div class="timeline-col">
                         <h4>Completed (2020-2023)</h4>
                         <ul class="project-list">
-                            <li><i class="fas fa-circle-check"></i> Duba</li>
-                            <li><i class="fas fa-circle-check"></i> Al Wajh</li>
-                            <li><i class="fas fa-circle-check"></i> Umluj</li>
-                            <li><i class="fas fa-circle-check"></i> Al Lith</li>
-                            <li><i class="fas fa-circle-check"></i> Farasan</li>
+                            <li><i class="fas fa-circle-check"></i> Duba - SAR 6,200,000</li>
+                            <li><i class="fas fa-circle-check"></i> Al Wajh - SAR 5,800,000</li>
+                            <li><i class="fas fa-circle-check"></i> Umluj - SAR 7,400,000</li>
+                            <li><i class="fas fa-circle-check"></i> Al Lith - SAR 8,150,000</li>
+                            <li><i class="fas fa-circle-check"></i> Farasan - SAR 5,900,000</li>
                         </ul>
                     </div>
                     <div class="timeline-col">
                         <h4>Ongoing (2023-Present)</h4>
                         <ul class="project-list">
-                            <li><i class="fas fa-hourglass-half"></i> Al Qouz</li>
-                            <li><i class="fas fa-hourglass-half"></i> Hali</li>
-                            <li><i class="fas fa-hourglass-half"></i> Saia</li>
-                            <li><i class="fas fa-hourglass-half"></i> Al Ghala</li>
-                            <li><i class="fas fa-hourglass-half"></i> Farasan Phase 2</li>
+                            <li><i class="fas fa-hourglass-half"></i> Al Qouz - SAR 7,300,000</li>
+                            <li><i class="fas fa-hourglass-half"></i> Hali - SAR 6,800,000</li>
+                            <li><i class="fas fa-hourglass-half"></i> Saia - SAR 5,450,000</li>
+                            <li><i class="fas fa-hourglass-half"></i> Al Ghala - SAR 8,700,000</li>
+                            <li><i class="fas fa-hourglass-half"></i> Farasan Phase 2 - SAR 7,900,000</li>
                         </ul>
                     </div>
                 </div>
@@ -906,150 +183,419 @@
                 <span class="section-tag">Project Gallery</span>
                 <h2 class="section-title">Site Progress Images</h2>
             </div>
+<div class="gallery-filters" style="text-align: center; margin-bottom: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+    <button class="filter-btn active" data-filter="all" style="padding: 8px 16px; border: 1px solid var(--primary); border-radius: 20px; background: var(--primary); color: white; cursor: pointer; transition: 0.3s;">All Projects</button>
+    <button class="filter-btn" data-filter="ACWA POWER و اعمال خرسانات" style="padding: 8px 16px; border: 1px solid var(--primary); border-radius: 20px; background: transparent; color: var(--primary); cursor: pointer; transition: 0.3s;">ACWA Power & Concrete Works</button>
+    <button class="filter-btn" data-filter="Reviva" style="padding: 8px 16px; border: 1px solid var(--primary); border-radius: 20px; background: transparent; color: var(--primary); cursor: pointer; transition: 0.3s;">Reviva Project</button>
+    <button class="filter-btn" data-filter="SAFANIA GAS PLAN" style="padding: 8px 16px; border: 1px solid var(--primary); border-radius: 20px; background: transparent; color: var(--primary); cursor: pointer; transition: 0.3s;">Safania Gas Plan</button>
+    <button class="filter-btn" data-filter="اسفلت" style="padding: 8px 16px; border: 1px solid var(--primary); border-radius: 20px; background: transparent; color: var(--primary); cursor: pointer; transition: 0.3s;">Asphalt Works</button>
+    <button class="filter-btn" data-filter="التحلية SWCC" style="padding: 8px 16px; border: 1px solid var(--primary); border-radius: 20px; background: transparent; color: var(--primary); cursor: pointer; transition: 0.3s;">SWCC Desalination</button>
+    <button class="filter-btn" data-filter="الصرف الصحي" style="padding: 8px 16px; border: 1px solid var(--primary); border-radius: 20px; background: transparent; color: var(--primary); cursor: pointer; transition: 0.3s;">Sewage Works</button>
+</div>
             <div class="gallery-grid reveal">
-                <div class="gallery-item" data-full="Pics/0001.jpeg">
-                    <img src="Pics/0001.jpeg" alt="Project image 1">
-                    <div class="gallery-overlay">Project Site 01</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/1.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/1.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0002.jpeg">
-                    <img src="Pics/0002.jpeg" alt="Project image 2">
-                    <div class="gallery-overlay">Project Site 02</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/10.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/10.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0003.jpeg">
-                    <img src="Pics/0003.jpeg" alt="Project image 3">
-                    <div class="gallery-overlay">Project Site 03</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/11.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/11.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0004.jpeg">
-                    <img src="Pics/0004.jpeg" alt="Project image 4">
-                    <div class="gallery-overlay">Project Site 04</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/12.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/12.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0006.jpeg">
-                    <img src="Pics/0006.jpeg" alt="Project image 5">
-                    <div class="gallery-overlay">Project Site 05</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/13.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/13.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0007.jpeg">
-                    <img src="Pics/0007.jpeg" alt="Project image 6">
-                    <div class="gallery-overlay">Project Site 06</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/14.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/14.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0008.jpeg">
-                    <img src="Pics/0008.jpeg" alt="Project image 7">
-                    <div class="gallery-overlay">Project Site 07</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/15.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/15.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0009.jpeg">
-                    <img src="Pics/0009.jpeg" alt="Project image 8">
-                    <div class="gallery-overlay">Project Site 08</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/16.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/16.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0010.jpeg">
-                    <img src="Pics/0010.jpeg" alt="Project image 9">
-                    <div class="gallery-overlay">Project Site 09</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/17.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/17.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0011.jpeg">
-                    <img src="Pics/0011.jpeg" alt="Project image 10">
-                    <div class="gallery-overlay">Project Site 10</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/18.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/18.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0012.jpeg">
-                    <img src="Pics/0012.jpeg" alt="Project image 11">
-                    <div class="gallery-overlay">Project Site 11</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/19.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/19.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0013.jpeg">
-                    <img src="Pics/0013.jpeg" alt="Project image 12">
-                    <div class="gallery-overlay">Project Site 12</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/2.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/2.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0020.jpeg">
-                    <img src="Pics/0020.jpeg" alt="Project image 13">
-                    <div class="gallery-overlay">Project Site 13</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/20.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/20.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0024.jpeg">
-                    <img src="Pics/0024.jpeg" alt="Project image 14">
-                    <div class="gallery-overlay">Project Site 14</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/21.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/21.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0026.jpeg">
-                    <img src="Pics/0026.jpeg" alt="Project image 15">
-                    <div class="gallery-overlay">Project Site 15</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/22.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/22.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0030.jpeg">
-                    <img src="Pics/0030.jpeg" alt="Project image 16">
-                    <div class="gallery-overlay">Project Site 16</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/23.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/23.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0021.jpeg">
-                    <img src="Pics/0021.jpeg" alt="Project image 17">
-                    <div class="gallery-overlay">Project Site 17</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/24.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/24.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0022.jpeg">
-                    <img src="Pics/0022.jpeg" alt="Project image 18">
-                    <div class="gallery-overlay">Project Site 18</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/25.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/25.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0025.jpeg">
-                    <img src="Pics/0025.jpeg" alt="Project image 19">
-                    <div class="gallery-overlay">Project Site 19</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/26.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/26.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0027.jpeg">
-                    <img src="Pics/0027.jpeg" alt="Project image 20">
-                    <div class="gallery-overlay">Project Site 20</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/27.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/27.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0028.jpeg">
-                    <img src="Pics/0028.jpeg" alt="Project image 21">
-                    <div class="gallery-overlay">Project Site 21</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/28.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/28.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0029.jpeg">
-                    <img src="Pics/0029.jpeg" alt="Project image 22">
-                    <div class="gallery-overlay">Project Site 22</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/29.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/29.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0031.jpeg">
-                    <img src="Pics/0031.jpeg" alt="Project image 23">
-                    <div class="gallery-overlay">Project Site 23</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/3.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/3.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0032.jpeg">
-                    <img src="Pics/0032.jpeg" alt="Project image 24">
-                    <div class="gallery-overlay">Project Site 24</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/30.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/30.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0033.jpeg">
-                    <img src="Pics/0033.jpeg" alt="Project image 25">
-                    <div class="gallery-overlay">Project Site 25</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/31.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/31.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0034.jpeg">
-                    <img src="Pics/0034.jpeg" alt="Project image 26">
-                    <div class="gallery-overlay">Project Site 26</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/32.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/32.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0040.jpeg">
-                    <img src="Pics/0040.jpeg" alt="Project image 27">
-                    <div class="gallery-overlay">Project Site 27</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/33.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/33.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0041.jpeg">
-                    <img src="Pics/0041.jpeg" alt="Project image 28">
-                    <div class="gallery-overlay">Project Site 28</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/34.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/34.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0042.jpeg">
-                    <img src="Pics/0042.jpeg" alt="Project image 29">
-                    <div class="gallery-overlay">Project Site 29</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/35.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/35.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/0043.jpeg">
-                    <img src="Pics/0043.jpeg" alt="Project image 30">
-                    <div class="gallery-overlay">Project Site 30</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/36.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/36.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/023.jpeg">
-                    <img src="Pics/023.jpeg" alt="Project image 31">
-                    <div class="gallery-overlay">Project Site 31</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/4.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/4.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/12.jpeg">
-                    <img src="Pics/12.jpeg" alt="Project image 32">
-                    <div class="gallery-overlay">Project Site 32</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/5.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/5.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/123.jpeg">
-                    <img src="Pics/123.jpeg" alt="Project image 33">
-                    <div class="gallery-overlay">Project Site 33</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/6.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/6.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/1478.jpeg">
-                    <img src="Pics/1478.jpeg" alt="Project image 34">
-                    <div class="gallery-overlay">Project Site 34</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/7.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/7.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/258.jpeg">
-                    <img src="Pics/258.jpeg" alt="Project image 35">
-                    <div class="gallery-overlay">Project Site 35</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/8.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/8.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
                 </div>
-                <div class="gallery-item" data-full="Pics/5241.jpeg">
-                    <img src="Pics/5241.jpeg" alt="Project image 36">
-                    <div class="gallery-overlay">Project Site 36</div>
+                <div class="gallery-item" data-category="ACWA POWER و اعمال خرسانات" data-full="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/9.jpeg">
+                    <img src="photos/ACWA%20POWER%20%D9%88%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A7%D8%AA/9.jpeg" alt="ACWA Power & Concrete Works" loading="lazy">
+                    <div class="gallery-overlay">ACWA Power & Concrete Works</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%281%29.jpeg">
+                    <img src="photos/Reviva/0%20%281%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%2810%29.jpeg">
+                    <img src="photos/Reviva/0%20%2810%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%282%29.jpeg">
+                    <img src="photos/Reviva/0%20%282%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%283%29.jpeg">
+                    <img src="photos/Reviva/0%20%283%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%284%29.jpeg">
+                    <img src="photos/Reviva/0%20%284%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%285%29.jpeg">
+                    <img src="photos/Reviva/0%20%285%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%286%29.jpeg">
+                    <img src="photos/Reviva/0%20%286%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%287%29.jpeg">
+                    <img src="photos/Reviva/0%20%287%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%288%29.jpeg">
+                    <img src="photos/Reviva/0%20%288%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="Reviva" data-full="photos/Reviva/0%20%289%29.jpeg">
+                    <img src="photos/Reviva/0%20%289%29.jpeg" alt="Reviva Project" loading="lazy">
+                    <div class="gallery-overlay">Reviva Project</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%281%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%281%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%2810%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%2810%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%2811%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%2811%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%2812%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%2812%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%2813%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%2813%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%2814%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%2814%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%2815%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%2815%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%2816%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%2816%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%2817%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%2817%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%2818%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%2818%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%282%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%282%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%283%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%283%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%284%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%284%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%285%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%285%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%286%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%286%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%287%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%287%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%288%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%288%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="SAFANIA GAS PLAN" data-full="photos/SAFANIA%20GAS%20PLAN/1%20%289%29.jpeg">
+                    <img src="photos/SAFANIA%20GAS%20PLAN/1%20%289%29.jpeg" alt="Safania Gas Plan" loading="lazy">
+                    <div class="gallery-overlay">Safania Gas Plan</div>
+                </div>
+                <div class="gallery-item" data-category="اسفلت" data-full="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%281%29.jpeg">
+                    <img src="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%281%29.jpeg" alt="Asphalt Works" loading="lazy">
+                    <div class="gallery-overlay">Asphalt Works</div>
+                </div>
+                <div class="gallery-item" data-category="اسفلت" data-full="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%282%29.jpeg">
+                    <img src="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%282%29.jpeg" alt="Asphalt Works" loading="lazy">
+                    <div class="gallery-overlay">Asphalt Works</div>
+                </div>
+                <div class="gallery-item" data-category="اسفلت" data-full="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%283%29.jpeg">
+                    <img src="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%283%29.jpeg" alt="Asphalt Works" loading="lazy">
+                    <div class="gallery-overlay">Asphalt Works</div>
+                </div>
+                <div class="gallery-item" data-category="اسفلت" data-full="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%284%29.jpeg">
+                    <img src="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%284%29.jpeg" alt="Asphalt Works" loading="lazy">
+                    <div class="gallery-overlay">Asphalt Works</div>
+                </div>
+                <div class="gallery-item" data-category="اسفلت" data-full="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%285%29.jpeg">
+                    <img src="photos/%D8%A7%D8%B3%D9%81%D9%84%D8%AA/0%20%285%29.jpeg" alt="Asphalt Works" loading="lazy">
+                    <div class="gallery-overlay">Asphalt Works</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%2810%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%2810%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%2811%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%2811%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%2812%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%2812%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%2813%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%2813%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%282%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%282%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%283%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%283%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%284%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%284%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%285%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%285%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%286%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%286%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%287%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%287%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%288%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%288%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%289%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/0%20%289%29.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/1.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/1.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/2.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/2.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/3.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/3.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="التحلية SWCC" data-full="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/4.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%AA%D8%AD%D9%84%D9%8A%D8%A9%20SWCC/4.jpeg" alt="SWCC Desalination" loading="lazy">
+                    <div class="gallery-overlay">SWCC Desalination</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%281%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%281%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2810%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2810%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2811%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2811%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2812%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2812%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2813%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2813%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2814%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2814%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2815%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2815%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2816%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%2816%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%282%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%282%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%283%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%283%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%284%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%284%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%285%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%285%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%286%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%286%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%287%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%287%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%288%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%288%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
+                </div>
+                <div class="gallery-item" data-category="الصرف الصحي" data-full="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%289%29.jpeg">
+                    <img src="photos/%D8%A7%D9%84%D8%B5%D8%B1%D9%81%20%D8%A7%D9%84%D8%B5%D8%AD%D9%8A/0%20%289%29.jpeg" alt="Sewage Works" loading="lazy">
+                    <div class="gallery-overlay">Sewage Works</div>
                 </div>
             </div>
         </div>
@@ -1067,18 +613,17 @@
                 <h2 class="section-title">Core Capabilities</h2>
             </div>
             <div class="capability-grid reveal">
-                <div class="cap-card">
+                <div class="cap-card glass-card">
                     <i class="fas fa-droplet cap-icon"></i>
                     <h3>Desalination Systems</h3>
-                    <p>Expertise in assembly and maintenance of high-pressure RO systems and pre-treatment facilities.
-                    </p>
+                    <p>Expertise in assembly and maintenance of high-pressure RO systems and pre-treatment facilities.</p>
                 </div>
-                <div class="cap-card">
+                <div class="cap-card glass-card">
                     <i class="fas fa-building-columns cap-icon"></i>
                     <h3>Civil Infrastructure</h3>
                     <p>Specialized coastal foundations and structural concrete works for harsh marine environments.</p>
                 </div>
-                <div class="cap-card">
+                <div class="cap-card glass-card">
                     <i class="fas fa-truck-moving cap-icon"></i>
                     <h3>Logistics & Fleet</h3>
                     <p>100% company-owned logistics loop providing continuous material flow for mega-projects.</p>
@@ -1139,12 +684,11 @@
                     <li><i class="fas fa-shield-halved"></i> In-house Maintenance for 98.5% Fleet Uptime</li>
                 </ul>
                 <div class="btn-group" style="margin-top: 2rem;">
-                    <a href="docs/اعتمادات.pdf" class="secondary-btn" style="padding: 1rem 2rem;" download>
-                        Quality & Safety Accreditations
+                    <a href="docs/اعتمادات.pdf" class="secondary-btn" download>
+                        <i class="fas fa-certificate"></i> Quality & Safety Accreditations
                     </a>
-                    <a href="docs/HSE%20,%20SAFETY%20MANUAL.pdf" class="secondary-btn" style="padding: 1rem 2rem;"
-                        download>
-                        Safety & Quality Plan
+                    <a href="docs/HSE%20,%20SAFETY%20MANUAL.pdf" class="secondary-btn" download>
+                        <i class="fas fa-book-medical"></i> Safety & Quality Plan
                     </a>
                 </div>
                 <div style="margin-top: 2rem;">
@@ -1152,7 +696,8 @@
                     <ul class="iso-cert-list">
                         <li><a href="docs/ISO%209001-2015%20ABC.pdf" download><i class="fas fa-file-pdf"></i> ISO
                                 9001-2015 ABC</a></li>
-                        <li><a href="docs/ISO%2045001.pdf" download><i class="fas fa-file-pdf"></i> ISO 45001 ABC</a></li>
+                        <li><a href="docs/ISO%2045001.pdf" download><i class="fas fa-file-pdf"></i> ISO 45001 ABC</a>
+                        </li>
                         <li><a href="docs/ISO%20145001-2018%20ABC.pdf" download><i class="fas fa-file-pdf"></i> ISO
                                 145001-2018 ABC</a></li>
                         <li><a href="docs/ISO%2014001-2015%20ABC.pdf" download><i class="fas fa-file-pdf"></i> ISO
@@ -1172,7 +717,7 @@
 
     <section id="contact">
         <div class="container contact-grid">
-            <div class="contact-info reveal">
+            <div class="contact-info glass-card reveal" style="padding: 3rem; border-radius: 15px;">
                 <span class="section-tag">Contact Us</span>
                 <h3 style="text-align: left;">Let's Build the Future Together.</h3>
                 <div class="contact-item">
@@ -1205,7 +750,7 @@
             <div class="footer-grid">
                 <div>
                     <div class="logo" style="margin-bottom: 1rem;">
-                        <img src="ABC-logo-trans.png" alt="ABC Logo" style="height: 56px;">
+                        <img src="ABC-logo-trans.png" alt="ABC Logo" style="height: 78px;">
                     </div>
                     <p style="color: var(--text-muted); max-width: 360px;">
                         Advance Business Company (ABC) delivers infrastructure, desalination, and environmental
@@ -1226,8 +771,8 @@
                     <h4 class="footer-title">Company Info</h4>
                     <ul class="footer-links">
                         <li>Jeddah, Kingdom of Saudi Arabia</li>
-                        <li>+966 12 345 6789</li>
-                        <li>info@advancebusiness.com</li>
+                        <li>+966 126602531</li>
+                        <li>info@abc.com.sa</li>
                     </ul>
                 </div>
             </div>
@@ -1237,158 +782,36 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script>
-        // --- Sticky Header ---
-        window.addEventListener('scroll', () => {
-            const header = document.getElementById('header');
-            if (window.scrollY > 50) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        });
+    <script src="scripts.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const filterBtns = document.querySelectorAll('.gallery-filters .filter-btn');
+    const galleryItems = document.querySelectorAll('.gallery-grid .gallery-item');
 
-        // --- Reveal Animations ---
-        const observerOptions = {
-            threshold: 0.15
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Update active state
+            filterBtns.forEach(b => {
+                b.style.background = 'transparent';
+                b.style.color = 'var(--primary)';
+                b.classList.remove('active');
             });
-        }, observerOptions);
+            btn.style.background = 'var(--primary)';
+            btn.style.color = 'white';
+            btn.classList.add('active');
 
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            const filterValue = btn.getAttribute('data-filter');
 
-        // --- Stats Counter ---
-        const stats = document.querySelectorAll('.count');
-        stats.forEach(stat => {
-            const updateCount = () => {
-                const target = +stat.innerText;
-                const count = +stat.getAttribute('data-count') || 0;
-                const speed = 200;
-                const inc = target / speed;
-
-                if (count < target) {
-                    stat.setAttribute('data-count', count + inc);
-                    stat.innerText = Math.ceil(count + inc);
-                    setTimeout(updateCount, 1);
+            galleryItems.forEach(item => {
+                if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+                    item.style.display = 'block';
                 } else {
-                    stat.innerText = target;
-                }
-            };
-
-            // Trigger counter when visible
-            const statObserver = new IntersectionObserver((entries) => {
-                if (entries[0].isIntersecting) {
-                    updateCount();
-                    statObserver.unobserve(stat);
+                    item.style.display = 'none';
                 }
             });
-            statObserver.observe(stat);
-            stat.setAttribute('data-target', stat.innerText);
-            stat.innerText = '0';
         });
-
-        // --- Project Filtering ---
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        const projectCards = document.querySelectorAll('.project-card');
-
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                // Active button
-                filterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-
-                const filter = btn.getAttribute('data-filter');
-
-                projectCards.forEach(card => {
-                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
-                        card.style.display = 'block';
-                        setTimeout(() => card.style.opacity = '1', 10);
-                    } else {
-                        card.style.opacity = '0';
-                        setTimeout(() => card.style.display = 'none', 400);
-                    }
-                });
-            });
-        });
-
-        // --- Project Gallery Modal ---
-        const galleryItems = document.querySelectorAll('.gallery-item');
-        const galleryModal = document.getElementById('galleryModal');
-        const galleryModalImg = document.getElementById('galleryModalImg');
-        const galleryClose = document.getElementById('galleryClose');
-
-        galleryItems.forEach(item => {
-            item.addEventListener('click', () => {
-                galleryModalImg.src = item.getAttribute('data-full');
-                galleryModal.classList.add('active');
-            });
-        });
-
-        galleryClose.addEventListener('click', () => {
-            galleryModal.classList.remove('active');
-            galleryModalImg.src = '';
-        });
-
-        galleryModal.addEventListener('click', (event) => {
-            if (event.target === galleryModal) {
-                galleryModal.classList.remove('active');
-                galleryModalImg.src = '';
-            }
-        });
-
-        // --- Interactive Coverage Map ---
-        if (typeof L !== 'undefined' && document.getElementById('interactiveMap')) {
-            const cityItems = document.querySelectorAll('.city-item');
-            const map = L.map('interactiveMap', {
-                scrollWheelZoom: true,
-                minZoom: 5,
-                maxZoom: 12
-            }).setView([23.9, 45.1], 6);
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 18,
-                attribution: '&copy; OpenStreetMap contributors'
-            }).addTo(map);
-
-            const markersByCity = {};
-            const bounds = [];
-
-            cityItems.forEach(item => {
-                const lat = parseFloat(item.getAttribute('data-lat'));
-                const lng = parseFloat(item.getAttribute('data-lng'));
-                const city = item.getAttribute('data-city');
-                const marker = L.marker([lat, lng]).addTo(map).bindPopup(`<b>${city}</b><br>ABC Projects Location`);
-                markersByCity[city] = marker;
-                bounds.push([lat, lng]);
-            });
-
-            const coverageBounds = L.latLngBounds(bounds);
-            map.fitBounds(coverageBounds, { padding: [30, 30] });
-            map.setMaxBounds(coverageBounds.pad(0.35));
-
-            const setActiveCity = (selectedItem) => {
-                cityItems.forEach(i => i.classList.remove('active'));
-                selectedItem.classList.add('active');
-            };
-
-            cityItems.forEach(item => {
-                item.addEventListener('click', () => {
-                    const lat = parseFloat(item.getAttribute('data-lat'));
-                    const lng = parseFloat(item.getAttribute('data-lng'));
-                    const city = item.getAttribute('data-city');
-                    map.flyTo([lat, lng], 10, { duration: 1.2 });
-                    markersByCity[city].openPopup();
-                    setActiveCity(item);
-                });
-            });
-        }
-    </script>
+    });
+});
+</script>
 </body>
-
 </html>
